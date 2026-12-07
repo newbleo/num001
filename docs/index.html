@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리 아기 접종 달력</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#FAF6F0; --card:#FFFFFF; --ink:#3A2A24; --sub:#82706A; --line:#EDE4DA;
+  --free:#5F7A5E; --free-bg:#E6EEE3; --paid:#8E2A3B; --paid-bg:#F7E4E7;
+  --accent:#B98B6E; --accent-bg:#F3E8DE; --today:#3A2A24; --shadow:0 2px 14px rgba(58,42,36,.06);
+}
+:root[data-theme="dark"]{
+  --bg:#1C1816; --card:#26211E; --ink:#F2EAE3; --sub:#B3A49B; --line:#3A322D;
+  --free:#9CC39A; --free-bg:#2C3A2B; --paid:#E59AA8; --paid-bg:#45262C;
+  --accent:#D9AE8F; --accent-bg:#3A2E26; --today:#F2EAE3; --shadow:none;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1C1816; --card:#26211E; --ink:#F2EAE3; --sub:#B3A49B; --line:#3A322D;
+    --free:#9CC39A; --free-bg:#2C3A2B; --paid:#E59AA8; --paid-bg:#45262C;
+    --accent:#D9AE8F; --accent-bg:#3A2E26; --today:#F2EAE3; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.5;word-break:keep-all}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+header.card{padding:20px}
+.eyebrow{font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.02em}
+h1{font-size:24px;line-height:1.3;margin:4px 0 6px;font-weight:800}
+.lead{font-size:14px;color:var(--sub);margin:0}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:16px}
+.field{display:flex;flex-direction:column;gap:6px;flex:1 1 200px}
+.field label{font-size:13px;font-weight:700;color:var(--sub)}
+input[type=date]{font:inherit;font-size:17px;font-weight:600;color:var(--ink);background:var(--bg);border:2px solid var(--accent);
+  border-radius:14px;padding:10px 14px;min-height:48px;width:100%}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{font:inherit;font-size:13px;font-weight:600;color:var(--sub);background:none;border:0;border-radius:9px;padding:7px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.opt{display:flex;flex-direction:column;gap:6px}
+.opt span{font-size:13px;font-weight:700;color:var(--sub)}
+.iconbtn{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer}
+.status{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:13px;font-weight:700;border-radius:999px;padding:6px 12px;background:var(--accent-bg);color:var(--ink)}
+.pill b{color:var(--paid)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);margin:16px 2px 8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.dot.free{background:var(--free)} .dot.paid{background:var(--paid)}
+
+/* timeline chips */
+.timeline{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.timeline::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;text-align:left;font:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;cursor:pointer;color:var(--ink);min-width:96px}
+.chip .t{font-size:13px;font-weight:800}
+.chip .d{font-size:12px;color:var(--sub)}
+.chip.done{opacity:.5}
+.chip.next{border:2px solid var(--accent)}
+.chip[aria-current="true"]{background:var(--accent-bg)}
+
+/* main grid */
+.grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:6px}
+.cal{order:1} .info{order:2}
+@media (min-width:820px){ .grid{grid-template-columns:1.05fr 1fr} .info{order:1} .cal{order:2} }
+.cal{padding:16px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calhead h2{font-size:18px;margin:0;font-weight:800}
+.calhead .age{font-size:13px;color:var(--sub);font-weight:600}
+.nav{font:inherit;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.dow,.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.dow div{font-size:12px;color:var(--sub);font-weight:700;padding:4px 0}
+.dow div:first-child{color:var(--paid)}
+.days button{font:inherit;position:relative;aspect-ratio:1/1;border:0;background:none;color:var(--ink);font-size:15px;font-weight:600;border-radius:12px;cursor:default;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+.days button.out{visibility:hidden}
+.days button.range{background:var(--accent-bg);border-radius:0}
+.days button.ev{cursor:pointer;background:var(--accent-bg);font-weight:800}
+.days button.ev.sel{background:var(--ink);color:var(--card)}
+.days button.today::after{content:"";position:absolute;inset:3px;border:2px solid var(--today);border-radius:10px;pointer-events:none}
+.days .dots{display:flex;gap:3px;height:6px}
+.days .dots i{width:6px;height:6px;border-radius:50%;background:var(--free)}
+.days .dots i.paid{background:var(--paid)}
+.days button.ev.sel .dots i{box-shadow:0 0 0 1.5px var(--card)}
+.calnote{font-size:12px;color:var(--sub);margin:10px 2px 0}
+
+.info{padding:18px}
+.info h2{font-size:18px;margin:0 0 2px;font-weight:800}
+.info .sub{font-size:13px;color:var(--sub);margin:0 0 12px}
+.visit{border-top:1px dashed var(--line);padding:14px 0 6px}
+.visit:first-of-type{border-top:0;padding-top:4px}
+.visit.sel{scroll-margin-top:12px}
+.vhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.vhead .when{font-size:16px;font-weight:800}
+.vhead .date{font-size:14px;font-weight:700;color:var(--accent)}
+.vhead .dd{font-size:12px;font-weight:800;color:var(--card);background:var(--ink);border-radius:999px;padding:2px 8px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;margin-bottom:6px;background:var(--bg)}
+.row.paid{background:var(--paid-bg)}
+.row .nm{flex:1;font-size:15px;font-weight:700}
+.row .nm small{display:block;font-size:12px;font-weight:500;color:var(--sub)}
+.row .ds{font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+.badge{font-size:12px;font-weight:800;border-radius:8px;padding:3px 8px;white-space:nowrap}
+.badge.free{background:var(--free-bg);color:var(--free)}
+.badge.paid{background:var(--paid);color:#fff}
+:root[data-theme="dark"] .badge.paid{color:#26211E}
+.tip{font-size:13px;color:var(--ink);background:var(--accent-bg);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;margin:8px 0 4px}
+.tip b{display:block;font-size:12px;color:var(--accent);margin-bottom:2px}
+.tip ul{margin:0;padding-left:16px}
+.empty{font-size:14px;color:var(--sub);padding:22px 4px;text-align:center}
+.prompt{padding:28px 18px;text-align:center;color:var(--sub);font-size:15px}
+footer{font-size:12px;color:var(--sub);margin-top:18px;padding:0 4px}
+footer p{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card">
+    <div class="eyebrow">소아과 간호사 출신 엄마가 정리한</div>
+    <h1>우리 아기 0~12개월<br>예방접종 달력</h1>
+    <p class="lead">출산일만 넣으면 우리 아기 날짜로 접종 일정이 계산돼요.</p>
+    <div class="controls">
+      <div class="field">
+        <label for="birth">👶 출산일</label>
+        <input type="date" id="birth">
+      </div>
+      <div class="opt"><span>혼합백신</span>
+        <div class="seg" id="segMix">
+          <button data-v="6" aria-pressed="true">6가</button><button data-v="5" aria-pressed="false">5가</button>
+        </div></div>
+      <div class="opt"><span>로타</span>
+        <div class="seg" id="segRota">
+          <button data-v="rx" aria-pressed="true">로타릭스 2회</button><button data-v="rt" aria-pressed="false">로타텍 3회</button>
+        </div></div>
+      <button class="iconbtn" id="theme" aria-label="화면 모드 바꾸기">🌙 다크</button>
+    </div>
+    <div class="status" id="status"></div>
+  </header>
+
+  <div id="main"></div>
+
+  <footer>
+    <p>※ 일반적인 접종 일정 안내이며 의학적 진단을 대신하지 않아요. 아기 상태·접종 이력에 따라 달라질 수 있으니 꼭 담당 소아과와 상담하세요.</p>
+    <p>※ 날짜는 권장 시기 기준이에요. 정확한 접종 가능 기간·최소 간격은 병원에서 확인해 주세요.</p>
+    <p>출처: 질병관리청 예방접종도우미 (2026.12 기준)</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const state={birth:null,mix:store.get('mix')||'6',rota:store.get('rota')||'rx',view:null,sel:null};
+
+/* ---------- date helpers ---------- */
+const D=(y,m,d)=>new Date(y,m,d);
+function addMonths(b,n){const y=b.getFullYear(),m=b.getMonth()+n,last=new Date(y,m+1,0).getDate();return D(y,m,Math.min(b.getDate(),last));}
+const addDays=(b,n)=>D(b.getFullYear(),b.getMonth(),b.getDate()+n);
+const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const same=(a,b)=>key(a)===key(b);
+const WK='일월화수목금토';
+const fmt=d=>`${d.getMonth()+1}.${d.getDate()}(${WK[d.getDay()]})`;
+const fmtY=d=>`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
+const today=(()=>{const t=new Date();return D(t.getFullYear(),t.getMonth(),t.getDate())})();
+const diff=(a,b)=>Math.round((a-b)/864e5);
+function ageText(b,d){let m=(d.getFullYear()-b.getFullYear())*12+d.getMonth()-b.getMonth();if(d.getDate()<b.getDate())m--;
+  if(m<0)return '출생 전';const base=addMonths(b,m);return `생후 ${m}개월 ${diff(d,base)}일`;}
+
+/* ---------- schedule ---------- */
+const V=(name,dose,paid,sub)=>({name,dose,paid:!!paid,sub});
+function build(b){
+  const six=state.mix==='6', rt=state.rota==='rt';
+  const mixName=six?'6가 혼합백신':'5가 혼합백신';
+  const mixSub=six?'DTaP·소아마비·Hib·B형간염':'DTaP·소아마비·Hib';
+  const pcv='폐렴구균', pcvSub='13·15·20가 모두 무료';
+  const rota=rt?'로타텍':'로타릭스';
+  const L=[];
+  L.push({id:'b0',when:'출생 ~ 4주',date:b,until:addDays(b,27),
+    vax:[V('B형간염','1차',0,'출생 직후, 보통 퇴원 전 병원에서'),V('BCG 피내용','1회',0,'결핵 · 지정 보건소/병원'),V('BCG 경피용','1회',1,'선택 · 병원별 비용 상이')],
+    tip:['BCG는 생후 4주 이내에 맞아요. 피내용·경피용 중 하나만 맞으면 돼요.','접종 부위에 생기는 작은 고름·딱지는 정상 반응이에요. 짜거나 소독하지 말고 그대로 두세요.']});
+  if(!six) L.push({id:'m1',when:'1개월',date:addMonths(b,1),vax:[V('B형간염','2차',0,'5가로 맞는 경우만')],
+    tip:['6가 혼합백신을 맞을 계획이면 이 접종은 없어요. 단, 1개월에 B형간염 2차를 맞으면 6가는 쓸 수 없어요.']});
+  const r2=addDays(b,104);
+  L.push({id:'m2',when:'2개월',date:addMonths(b,2),
+    vax:[V(mixName,'1차',0,mixSub),V(pcv,'1차',0,pcvSub),V(rota,'1차',0,'먹는 백신')],
+    tip:[`로타 1차는 생후 15주 전(${fmt(r2)}까지)에 시작해야 해요.`,'첫 다회 접종이라 열이 날 수 있어요. 38℃ 이상 열이 이틀 넘게 가면 병원에 문의하세요.','접종 후 20~30분은 병원에서 상태를 지켜봐요.'],
+    extra:[V('수막구균','선택',1,'생후 2개월부터 가능 · 소아과와 상담')]});
+  L.push({id:'m4',when:'4개월',date:addMonths(b,4),
+    vax:[V(mixName,'2차',0,mixSub),V(pcv,'2차',0,pcvSub),V(rota,'2차',0,rt?'':'로타릭스는 2차로 끝')],
+    tip:['1차와 같은 제품으로 이어 맞는 걸 권장해요.']});
+  const m6=[V(mixName,'3차',0,mixSub),V(pcv,'3차',0,pcvSub)];
+  if(rt) m6.push(V('로타텍','3차',0,'생후 8개월 전까지 마무리'));
+  if(!six) m6.push(V('B형간염','3차',0,'5가로 맞는 경우만'));
+  L.push({id:'m6',when:'6개월',date:addMonths(b,6),vax:m6,
+    tip:['6개월부터 독감 접종이 가능해요(무료, 매년).','혼합백신 3차까지 맞으면 기초접종이 거의 끝나요.']});
+  // flu: first season dose
+  const e6=addMonths(b,6); let f1=e6; const mo=e6.getMonth();
+  if(mo>=4&&mo<=8) f1=D(e6.getFullYear(),9,1);           // May~Sep → 10.1 시즌 시작
+  if(diff(f1,addMonths(b,13))<0)
+    L.push({id:'flu',when:'독감',date:f1,
+      vax:[V('인플루엔자','1차',0,'생후 6개월~만 13세 무료'),V('인플루엔자','2차',0,`1차 4주 뒤 · ${fmt(addDays(f1,28))}부터`)],
+      tip:['처음 맞는 해에만 4주 간격으로 2번 맞아요. 다음 해부터는 매년 1번이에요.','독감 시즌 시작일은 매년 질병관리청이 공지해요(보통 9월 말~10월).']});
+  L.push({id:'m12',when:'12~15개월',date:addMonths(b,12),until:addDays(addMonths(b,15),-1),
+    vax:[V('Hib(뇌수막염)','4차',0,''),V(pcv,'4차',0,''),V('MMR','1차',0,'홍역·볼거리·풍진 · 생백신'),V('수두','1차',0,'생백신'),
+         V('A형간염','1차',0,'12~23개월'),V('일본뇌염','1차',0,'12~23개월 · 사백신/생백신 선택')],
+    tip:['생백신(MMR·수두·일본뇌염 생백신)은 같은 날 맞거나, 4주 이상 간격을 두세요.','한 번에 많으면 두 번에 나눠 맞아도 돼요. 소아과와 순서를 정하세요.']});
+  L.forEach(v=>v.dot=v.vax.concat(v.extra||[]).some(x=>x.paid)?['free','paid']:['free']);
+  return L.sort((a,b)=>a.date-b.date);
+}
+
+/* ---------- render ---------- */
+function render(){
+  const main=$('#main'), st=$('#status');
+  if(!state.birth){st.innerHTML='';main.innerHTML='<div class="card prompt" style="margin-top:14px">출산일을 입력하면<br>우리 아기 접종 달력이 나와요 📅</div>';return;}
+  const b=state.birth, L=build(b);
+  const next=L.find(v=>diff(v.until||v.date,today)>=0);
+  st.innerHTML=`<span class="pill">${ageText(b,today)}</span>`+(next?`<span class="pill">다음 접종 · ${next.when} <b>${diff(next.date,today)>0?'D-'+diff(next.date,today):'지금'}</b></span>`:'<span class="pill">0~12개월 접종 일정 완료 🎉</span>');
+  if(!state.view){const s=next?next.date:b;state.view=D(s.getFullYear(),s.getMonth(),1);}
+  if(!state.sel&&next)state.sel=next.id;
+  const vy=state.view.getFullYear(), vm=state.view.getMonth();
+
+  // timeline
+  let h='<div class="legend"><span><i class="dot free"></i>무료(국가예방접종)</span><span><i class="dot paid"></i>유료·선택</span></div><div class="timeline">';
+  L.forEach(v=>{const done=diff(v.until||v.date,today)<0;
+    h+=`<button class="chip ${done?'done':''} ${next&&v.id===next.id?'next':''}" data-go="${v.id}" aria-current="${v.id===state.sel}"><div class="t">${v.when}</div><div class="d">${fmt(v.date)}</div></button>`;});
+  h+='</div><div class="grid">';
+
+  // info (this month)
+  const inMonth=L.filter(v=>{const s=v.date,e=v.until||v.date;const ms=D(vy,vm,1),me=D(vy,vm+1,0);return s<=me&&e>=ms;});
+  h+=`<section class="card info"><h2>${vm+1}월에 맞을 접종</h2><p class="sub">${ageText(b,D(vy,vm,1))} ~ ${ageText(b,D(vy,vm+1,0)).replace('생후 ','')}</p>`;
+  if(!inMonth.length)h+='<div class="empty">이번 달엔 예정된 접종이 없어요 😊<br>위쪽 일정 칩을 눌러 다음 접종을 확인하세요.</div>';
+  inMonth.forEach(v=>{const dd=diff(v.date,today);
+    h+=`<div class="visit ${v.id===state.sel?'sel':''}" id="v-${v.id}"><div class="vhead"><span class="when">${v.when}</span><span class="date">${fmt(v.date)}${v.until?' ~ '+fmt(v.until):''}</span>${dd>0?`<span class="dd">D-${dd}</span>`:''}</div>`;
+    v.vax.concat(v.extra||[]).forEach(x=>{h+=`<div class="row ${x.paid?'paid':''}"><div class="nm">${x.name}${x.sub?`<small>${x.sub}</small>`:''}</div><span class="ds">${x.dose}</span><span class="badge ${x.paid?'paid':'free'}">${x.paid?'유료':'무료'}</span></div>`;});
+    h+=`<div class="tip"><b>주의사항</b><ul>${v.tip.map(t=>`<li>${t}</li>`).join('')}</ul></div></div>`;});
+  h+='</section>';
+
+  // calendar
+  const evMap={}, rng=new Set();
+  L.forEach(v=>{(evMap[key(v.date)]=evMap[key(v.date)]||[]).push(v);
+    if(v.until)for(let d=addDays(v.date,1);d<=v.until;d=addDays(d,1))rng.add(key(d));});
+  h+=`<section class="card cal"><div class="calhead"><button class="nav" data-m="-1" aria-label="이전 달">‹</button><div style="text-align:center"><h2>${vy}년 ${vm+1}월</h2><div class="age">${ageText(b,D(vy,vm,1))}</div></div><button class="nav" data-m="1" aria-label="다음 달">›</button></div>`;
+  h+='<div class="dow">'+[...WK].map(w=>`<div>${w}</div>`).join('')+'</div><div class="days">';
+  const first=D(vy,vm,1).getDay(), n=D(vy,vm+1,0).getDate();
+  for(let i=0;i<first;i++)h+='<button class="out" tabindex="-1"></button>';
+  for(let d=1;d<=n;d++){const dt=D(vy,vm,d),k=key(dt),ev=evMap[k];
+    let cls=[];if(ev)cls.push('ev');else if(rng.has(k))cls.push('range');if(same(dt,today))cls.push('today');if(ev&&ev.some(v=>v.id===state.sel))cls.push('sel');
+    const dots=ev?'<span class="dots">'+[...new Set(ev.flatMap(v=>v.dot))].map(c=>`<i class="${c}"></i>`).join('')+'</span>':'';
+    h+=`<button class="${cls.join(' ')}" ${ev?`data-go="${ev[0].id}"`:'tabindex="-1"'}>${d}${dots}</button>`;}
+  h+='</div><p class="calnote">색칠된 날짜 = 권장 접종일 · 연한 칸 = 접종 가능 기간</p></section></div>';
+  main.innerHTML=h;
+  const cur=main.querySelector('.chip[aria-current="true"]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
+}
+
+$('#main').addEventListener('click',e=>{
+  const nav=e.target.closest('[data-m]');if(nav){state.view=D(state.view.getFullYear(),state.view.getMonth()+ +nav.dataset.m,1);render();return;}
+  const go=e.target.closest('[data-go]');if(go){const v=build(state.birth).find(x=>x.id===go.dataset.go);state.sel=v.id;state.view=D(v.date.getFullYear(),v.date.getMonth(),1);render();
+    const el=document.getElementById('v-'+v.id);if(el&&window.innerWidth<820)el.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+function seg(id,k){const el=$(id);el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===state[k]));
+  el.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;state[k]=t.dataset.v;store.set(k,state[k]);
+    el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===t));render();});}
+seg('#segMix','mix');seg('#segRota','rota');
+$('#birth').addEventListener('change',e=>{const v=e.target.value;if(!v){state.birth=null;render();return;}
+  const [y,m,d]=v.split('-').map(Number);state.birth=D(y,m-1,d);state.view=null;state.sel=null;store.set('birth',v);render();});
+const th=$('#theme');function setTheme(t){document.documentElement.dataset.theme=t;th.textContent=t==='dark'?'☀️ 라이트':'🌙 다크';store.set('theme',t);}
+th.addEventListener('click',()=>{const c=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');setTheme(c==='dark'?'light':'dark');});
+const sTheme=store.get('theme');if(sTheme)setTheme(sTheme);else if(matchMedia('(prefers-color-scheme: dark)').matches)th.textContent='☀️ 라이트';
+const q=new URLSearchParams(location.search).get('birth')||store.get('birth');
+if(q&&/^\d{4}-\d{2}-\d{2}$/.test(q)){$('#birth').value=q;const [y,m,d]=q.split('-').map(Number);state.birth=D(y,m-1,d);}
+render();
+})();
+</script>
+</body>
+</html>
