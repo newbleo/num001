@@ -178,12 +178,17 @@ footer p{margin:4px 0}
         <div class="seg" id="segRota">
           <button data-v="rx" aria-pressed="true">로타릭스 2회</button><button data-v="rt" aria-pressed="false">로타텍 3회</button>
         </div></div>
+      <div class="opt"><span>일본뇌염</span>
+        <div class="seg" id="segJe">
+          <button data-v="k" aria-pressed="true">사백신 5회</button><button data-v="l" aria-pressed="false">생백신 2회</button>
+        </div></div>
       <button class="iconbtn" id="theme" aria-label="화면 모드 바꾸기">🌙 다크</button>
     </div>
     <div class="status" id="status"></div>
     <div class="quick"><div class="lbl">💡 헷갈리는 것 바로 보기</div><div class="chips">
       <button data-g="g-mix">6가 vs 5가</button><button data-g="g-rota">로타릭스 vs 로타텍</button>
       <button data-g="g-bcg">BCG 피내용 vs 경피용</button><button data-g="g-hepb">B형간염</button>
+      <button data-g="g-split">12개월 접종 나눠 맞기</button><button data-g="g-je">일본뇌염·A형간염</button>
       <button data-g="g-swap">백신 제품 바꿔도 될까?</button><button data-g="g-day">접종 날 체크리스트</button></div></div>
   </header>
 
@@ -264,6 +269,36 @@ footer p{margin:4px 0}
       </ul>
     </div></details>
 
+    <details id="g-split"><summary>12개월 접종, 하루에 다 맞아도 될까?</summary><div class="gbody">
+      <ul>
+        <li>12~15개월에는 <b>Hib·폐렴구균·MMR·수두·A형간염·일본뇌염</b> 6가지가 몰려 있어요.</li>
+        <li>여러 백신을 같은 날 다른 부위에 맞는 <b>동시접종은 가능</b>해요. 다만 실제로는 소아과와 상의해 <b>2~3번 방문으로 나눠</b> 맞는 경우가 많아요.</li>
+        <li>나눠 맞는 예: <b>12개월</b> MMR·수두·폐렴구균 → <b>몇 주 뒤</b> Hib·A형간염·일본뇌염</li>
+      </ul>
+      <div class="key">⚠️ 생백신(MMR·수두·일본뇌염 생백신)끼리는 <b>같은 날 맞거나 4주 이상 간격</b>을 둬야 해요. 사백신은 간격 제한이 없어요.</div>
+      <table class="btab"><thead><tr><th></th><th>이 시기 차수</th><th>맞는 기간</th></tr></thead><tbody>
+        <tr><th>Hib</th><td>4차 (마지막)</td><td>12~15개월</td></tr>
+        <tr><th>폐렴구균</th><td>4차 (마지막)</td><td>12~15개월</td></tr>
+        <tr><th>MMR</th><td>1차</td><td>12~15개월</td></tr>
+        <tr><th>수두</th><td>1차</td><td>12~15개월</td></tr>
+        <tr><th>A형간염</th><td>1차</td><td>12~23개월</td></tr>
+        <tr><th>일본뇌염</th><td>1차</td><td>12~23개월</td></tr>
+      </tbody></table>
+    </div></details>
+
+    <details id="g-je"><summary>일본뇌염 사백신 vs 생백신 · A형간염</summary><div class="gbody">
+      <div class="cmp">
+        <div><b>사백신 <span class="tag free">무료</span></b>총 5회<br>1차 12~23개월 → 2차 1차 후 7~30일 → 3차 2차 후 12개월 → 4차 만 6세 → 5차 만 12세</div>
+        <div><b>생백신 <span class="tag free">무료</span></b>총 2회<br>1차 12~23개월 → 2차 1차 후 12개월</div>
+      </div>
+      <ul>
+        <li>둘 중 하나를 골라 <b>처음 시작한 종류로 끝까지</b> 맞아요.</li>
+        <li>사백신은 횟수가 많고, 생백신은 횟수가 적은 대신 다른 생백신과 간격(같은 날 또는 4주 이상)을 지켜야 해요.</li>
+        <li>위쪽 <b>일본뇌염 선택 버튼</b>으로 고르면 달력에 반영돼요. 사백신을 고르면 2차(1차 후 7~30일)가 달력에 나와요.</li>
+      </ul>
+      <div class="key"><b>A형간염은 총 2회</b>예요. 1차 12~23개월 → 2차는 1차 후 6~12개월(제품에 따라 6~18개월).</div>
+    </div></details>
+
     <details id="g-day"><summary>접종 날 체크리스트</summary><div class="gbody">
       <ul>
         <li>아기 컨디션 좋은 날, 가능하면 <b>오전</b>에 가요. (열나면 미루기)</li>
@@ -287,7 +322,7 @@ footer p{margin:4px 0}
 (function(){
 const $=s=>document.querySelector(s);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const state={birth:null,mix:store.get('mix')||'6',rota:store.get('rota')||'rx',view:null,sel:null};
+const state={birth:null,mix:store.get('mix')||'6',rota:store.get('rota')||'rx',je:store.get('je')||'k',view:null,sel:null};
 
 /* ---------- date helpers ---------- */
 const D=(y,m,d)=>new Date(y,m,d);
@@ -306,7 +341,7 @@ function ageText(b,d){let m=(d.getFullYear()-b.getFullYear())*12+d.getMonth()-b.
 /* ---------- schedule ---------- */
 const V=(name,dose,paid,sub)=>({name,dose,paid:!!paid,sub});
 function build(b){
-  const six=state.mix==='6', rt=state.rota==='rt';
+  const six=state.mix==='6', rt=state.rota==='rt', je=state.je;
   const mixName=six?'6가 혼합백신':'5가 혼합백신';
   const mixSub=six?'DTaP·소아마비·Hib·B형간염':'DTaP·소아마비·Hib';
   const pcv='폐렴구균', pcvSub='13·15·20가 모두 무료';
@@ -320,16 +355,16 @@ function build(b){
   const r2=addDays(b,104);
   L.push({id:'m2',when:'2개월',date:addMonths(b,2),
     vax:[V(mixName,'1차',0,mixSub),V(pcv,'1차',0,pcvSub),V(rota,'1차',0,'먹는 백신')],
-    tip:[`로타 1차는 생후 15주 전(${fmt(r2)}까지)에 시작해야 해요.`,'첫 다회 접종이라 열이 날 수 있어요. 38℃ 이상 열이 이틀 넘게 가면 병원에 문의하세요.','접종 후 20~30분은 병원에서 상태를 지켜봐요.'],
+    tip:[`로타 1차는 생후 15주 전(${fmt(r2)}까지)에 시작해야 해요.`,'권장일에 못 맞춰도 괜찮아요. 하루로 정해진 게 아니라, 가능한 빨리 맞으면 돼요.','첫 다회 접종이라 열이 날 수 있어요. 38℃ 이상 열이 이틀 넘게 가면 병원에 문의하세요.','접종 후 20~30분은 병원에서 상태를 지켜봐요.'],
     extra:[V('수막구균','선택',1,'생후 2개월부터 가능 · 소아과와 상담')]});
   L.push({id:'m4',when:'4개월',date:addMonths(b,4),
     vax:[V(mixName,'2차',0,mixSub),V(pcv,'2차',0,pcvSub),V(rota,'2차',0,rt?'':'로타릭스는 2차로 끝')],
-    tip:['1차와 같은 제품으로 이어 맞는 걸 권장해요.']});
+    tip:['권장일 이후 가능한 빨리 맞으면 돼요. 앞 차수(2개월)와 최소 4주 간격만 지켜요.','1차와 같은 제품으로 이어 맞는 걸 권장해요.']});
   const m6=[V(mixName,'3차',0,mixSub),V(pcv,'3차',0,pcvSub)];
   if(rt) m6.push(V('로타텍','3차',0,'생후 8개월 전까지 마무리'));
   if(!six) m6.push(V('B형간염','3차',0,'5가로 맞는 경우만'));
   L.push({id:'m6',when:'6개월',date:addMonths(b,6),vax:m6,
-    tip:['6개월부터 독감 접종이 가능해요(무료, 매년).','혼합백신 3차까지 맞으면 기초접종이 거의 끝나요.']});
+    tip:['권장일 이후 가능한 빨리 맞으면 돼요. 앞 차수(4개월)와 최소 4주 간격만 지켜요.','6개월부터 독감 접종이 가능해요(무료, 매년).','혼합백신 3차까지 맞으면 기초접종이 거의 끝나요.']});
   // flu: first season dose
   const e6=addMonths(b,6); let f1=e6; const mo=e6.getMonth();
   if(mo>=4&&mo<=8) f1=D(e6.getFullYear(),9,1);           // May~Sep → 10.1 시즌 시작
@@ -338,9 +373,15 @@ function build(b){
       vax:[V('인플루엔자','1차',0,'생후 6개월~만 13세 무료'),V('인플루엔자','2차',0,`1차 4주 뒤 · ${fmt(addDays(f1,28))}부터`)],
       tip:['처음 맞는 해에만 4주 간격으로 2번 맞아요. 다음 해부터는 매년 1번이에요.','독감 시즌 시작일은 매년 질병관리청이 공지해요(보통 9월 말~10월).']});
   L.push({id:'m12',when:'12~15개월',date:addMonths(b,12),until:addDays(addMonths(b,15),-1),
-    vax:[V('Hib(뇌수막염)','4차',0,''),V(pcv,'4차',0,''),V('MMR','1차',0,'홍역·볼거리·풍진 · 생백신'),V('수두','1차',0,'생백신'),
-         V('A형간염','1차',0,'12~23개월'),V('일본뇌염','1차',0,'12~23개월 · 사백신/생백신 선택')],
-    tip:['생백신(MMR·수두·일본뇌염 생백신)은 같은 날 맞거나, 4주 이상 간격을 두세요.','한 번에 많으면 두 번에 나눠 맞아도 돼요. 소아과와 순서를 정하세요.']});
+    vax:[V('Hib(뇌수막염)','4차',0,'12~15개월 · 마지막 접종'),V(pcv,'4차',0,'12~15개월 · 마지막 접종'),
+         V('MMR','1차',0,'12~15개월 · 홍역·볼거리·풍진 · 생백신 · 2차는 만 4~6세'),V('수두','1차',0,'12~15개월 · 생백신'),
+         V('A형간염','1차',0,'12~23개월 · 2차는 1차 후 6~12개월(제품에 따라 6~18개월)'),
+         je==='k'?V('일본뇌염 사백신','1차',0,'12~23개월 · 2차는 1차 후 7~30일'):V('일본뇌염 생백신','1차',0,'12~23개월 · 생백신 · 2차는 1차 후 12개월')],
+    tip:['6가지를 같은 날 맞아도 되지만(동시접종 가능), 보통 2~3번 방문으로 나눠 맞아요.','예: 12개월에 MMR·수두·폐렴구균 → 몇 주 뒤 Hib·A형간염·일본뇌염','생백신(MMR·수두'+(je==='l'?'·일본뇌염 생백신':'')+')끼리는 같은 날 맞거나, 4주 이상 간격을 두세요.','A형간염·일본뇌염은 23개월까지 맞으면 돼서 서두르지 않아도 돼요.']});
+  if(je==='k'){const j1=addMonths(b,12);
+    L.push({id:'je2',when:'일본뇌염 2차',date:addDays(j1,7),until:addDays(j1,30),
+      vax:[V('일본뇌염 사백신','2차',0,'1차 맞은 날로부터 7~30일 뒤')],
+      tip:['날짜는 12개월 권장일에 1차를 맞았다고 가정한 예시예요. 실제로는 1차 맞은 날 기준으로 계산하세요.','사백신은 총 5회예요: 1차 → 2차(7~30일 뒤) → 3차(2차 12개월 뒤) → 4차 만 6세 → 5차 만 12세']});}
   L.forEach(v=>v.dot=v.vax.concat(v.extra||[]).some(x=>x.paid)?['free','paid']:['free']);
   return L.sort((a,b)=>a.date-b.date);
 }
@@ -369,7 +410,7 @@ function render(){
   inMonth.forEach(v=>{const dd=diff(v.date,today);
     h+=`<div class="visit ${v.id===state.sel?'sel':''}" id="v-${v.id}"><div class="vhead"><span class="when">${v.when}</span><span class="date">${fmt(v.date)}${v.until?' ~ '+fmt(v.until):''}</span>${dd>0?`<span class="dd">D-${dd}</span>`:''}</div>`;
     v.vax.concat(v.extra||[]).forEach(x=>{h+=`<div class="row ${x.paid?'paid':''}"><div class="nm">${x.name}${x.sub?`<small>${x.sub}</small>`:''}</div><span class="ds">${x.dose}</span><span class="badge ${x.paid?'paid':'free'}">${x.paid?'유료':'무료'}</span></div>`;});
-    const gl={b0:['g-bcg','BCG 피내용 vs 경피용'],m1:['g-hepb','B형간염 순서'],m2:['g-rota','로타릭스 vs 로타텍'],m6:['g-mix','6가 vs 5가']}[v.id];
+    const gl={b0:['g-bcg','BCG 피내용 vs 경피용'],m1:['g-hepb','B형간염 순서'],m2:['g-rota','로타릭스 vs 로타텍'],m6:['g-mix','6가 vs 5가'],m12:['g-split','12개월 접종 나눠 맞기'],je2:['g-je','일본뇌염 사백신 vs 생백신']}[v.id];
     h+=`<div class="tip"><b>주의사항</b><ul>${v.tip.map(t=>`<li>${t}</li>`).join('')}</ul>${gl?`<button class="q" data-g="${gl[0]}" style="font:inherit;font-size:13px;font-weight:700;color:var(--accent-ink);background:none;border:0;padding:6px 0 0;cursor:pointer;text-decoration:underline">${gl[1]} 자세히 보기 ›</button>`:''}</div></div>`;});
   h+='</section>';
 
@@ -385,7 +426,7 @@ function render(){
     let cls=[];if(ev)cls.push('ev');else if(rng.has(k))cls.push('range');if(same(dt,today))cls.push('today');if(ev&&ev.some(v=>v.id===state.sel))cls.push('sel');
     const dots=ev?'<span class="dots">'+[...new Set(ev.flatMap(v=>v.dot))].map(c=>`<i class="${c}"></i>`).join('')+'</span>':'';
     h+=`<button class="${cls.join(' ')}" ${ev?`data-go="${ev[0].id}"`:'tabindex="-1"'}>${d}${dots}</button>`;}
-  h+='</div><p class="calnote">색칠된 날짜 = 권장 접종일 · 연한 칸 = 접종 가능 기간</p></section></div>';
+  h+='</div><p class="calnote">색칠된 날짜 = 권장 접종일 (하루로 정해진 게 아니라, 이후 가능한 빨리 맞으면 돼요)<br>연한 칸 = 기간이 정해진 접종(BCG 4주 이내, 12~15개월 등)의 접종 가능 기간</p></section></div>';
   main.innerHTML=h;
   const cur=main.querySelector('.chip[aria-current="true"]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
 }
@@ -398,7 +439,7 @@ $('#main').addEventListener('click',e=>{
 function seg(id,k){const el=$(id);el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===state[k]));
   el.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;state[k]=t.dataset.v;store.set(k,state[k]);
     el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===t));render();});}
-seg('#segMix','mix');seg('#segRota','rota');
+seg('#segMix','mix');seg('#segRota','rota');seg('#segJe','je');
 $('#birth').addEventListener('change',e=>{const v=e.target.value;if(!v){state.birth=null;render();return;}
   const [y,m,d]=v.split('-').map(Number);state.birth=D(y,m-1,d);state.view=null;state.sel=null;store.set('birth',v);render();});
 const th=$('#theme');function setTheme(t){document.documentElement.dataset.theme=t;th.textContent=t==='dark'?'☀️ 라이트':'🌙 다크';store.set('theme',t);}
