@@ -66,8 +66,25 @@ details[open] summary::after{content:'−'}
 .cmp div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px}
 .cmp div.paid{background:var(--paid-bg)}
 .cmp b{display:block;font-size:15px;margin-bottom:4px}
-.cmp .tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
-.cmp .tag.free{background:var(--free-bg);color:var(--free)} .cmp .tag.paid{background:var(--paid);color:#fff}
+.bcg .tag,.cmp .tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
+.bcg .tag.free,.cmp .tag.free{background:var(--free-bg);color:var(--free)} .bcg .tag.paid,.cmp .tag.paid{background:var(--paid);color:#fff}
+.bcg{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;margin:4px 0 8px}
+.bcg .bh{display:flex;justify-content:center;align-items:center;gap:6px;background:var(--free-bg);border-radius:12px 12px 0 0;padding:9px 6px;font-size:14px}
+.bcg .bh.paid{background:var(--paid-bg)}
+.bcg .bh .tag{margin:0}
+.bcg .bi{background:var(--bg);border-radius:0 0 12px 12px;padding:12px 10px;text-align:center}
+.bcg .bi.paid{background:var(--paid-bg);background:color-mix(in srgb,var(--paid-bg) 55%,var(--bg))}
+.bcg svg{width:min(110px,70%);height:auto;display:block;margin:0 auto 8px;border-radius:50%;box-shadow:0 2px 8px rgba(58,42,36,.12)}
+.bcg p{margin:0;font-size:12.5px;font-weight:600;line-height:1.45}
+.btab{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin:4px 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.btab th,.btab td{padding:9px 8px;text-align:center;vertical-align:middle;border-top:1px solid var(--line);line-height:1.4}
+.btab thead th{border-top:0;background:var(--free-bg);color:var(--free);font-weight:800}
+.btab thead th:first-child{background:var(--bg)}
+.btab thead th.paid{background:var(--paid-bg);color:var(--paid)}
+.btab tbody th{background:var(--bg);font-weight:800;white-space:nowrap;width:22%}
+.btab td.paid{background:color-mix(in srgb,var(--paid-bg) 45%,transparent)}
+.btab small{color:var(--sub);font-size:11.5px}
+.btab .ok{color:var(--free);font-size:15px}.btab .no{color:var(--paid);font-size:15px}
 .gbody .key{background:var(--accent-bg);border-left:4px solid var(--accent);border-radius:10px;padding:9px 12px;margin:8px 0;font-size:13px}
 .iconbtn{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer}
 .status{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
@@ -150,11 +167,11 @@ footer p{margin:4px 0}
         <label for="birth">👶 출산일</label>
         <input type="date" id="birth">
       </div>
-      <div class="opt"><span>혼합백신<button class="q" data-g="g-mix">차이 보기</button></span>
+      <div class="opt"><span>혼합백신</span>
         <div class="seg" id="segMix">
           <button data-v="6" aria-pressed="true">6가</button><button data-v="5" aria-pressed="false">5가</button>
         </div></div>
-      <div class="opt"><span>로타<button class="q" data-g="g-rota">차이 보기</button></span>
+      <div class="opt"><span>로타</span>
         <div class="seg" id="segRota">
           <button data-v="rx" aria-pressed="true">로타릭스 2회</button><button data-v="rt" aria-pressed="false">로타텍 3회</button>
         </div></div>
@@ -202,10 +219,23 @@ footer p{margin:4px 0}
     </div></details>
 
     <details id="g-bcg"><summary>BCG(결핵) 피내용 vs 경피용</summary><div class="gbody">
-      <div class="cmp">
-        <div><b>피내용 <span class="tag free">무료</span></b>주사로 1번<br>지정 병원·보건소</div>
-        <div class="paid"><b>경피용 <span class="tag paid">유료</span></b>9개 바늘 도장형<br>병원별 비용 상이</div>
+      <div class="bcg">
+        <div class="bh"><b>피내용 (주사)</b><span class="tag free">무료</span></div>
+        <div class="bh paid"><b>경피용 (도장)</b><span class="tag paid">유료</span></div>
+        <div class="bi"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="sk1" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#F6D9C4"/><stop offset="1" stop-color="#E4B79B"/></radialGradient></defs><circle cx="60" cy="60" r="58" fill="url(#sk1)"/><circle cx="60" cy="60" r="4.5" fill="#B4434F"/><circle cx="60" cy="60" r="9" fill="#B4434F" opacity=".15"/></svg><p>주사로 피부 안쪽(진피층)에 직접 넣어요</p></div>
+        <div class="bi paid"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="sk2" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#F6D9C4"/><stop offset="1" stop-color="#E4B79B"/></radialGradient></defs><circle cx="60" cy="60" r="58" fill="url(#sk2)"/><circle cx="44" cy="24.0" r="3" fill="#B4434F" opacity=".85"/><circle cx="60" cy="24.0" r="3" fill="#B4434F" opacity=".85"/><circle cx="76" cy="24.0" r="3" fill="#B4434F" opacity=".85"/><circle cx="44" cy="38.4" r="3" fill="#B4434F" opacity=".85"/><circle cx="60" cy="38.4" r="3" fill="#B4434F" opacity=".85"/><circle cx="76" cy="38.4" r="3" fill="#B4434F" opacity=".85"/><circle cx="44" cy="52.8" r="3" fill="#B4434F" opacity=".85"/><circle cx="60" cy="52.8" r="3" fill="#B4434F" opacity=".85"/><circle cx="76" cy="52.8" r="3" fill="#B4434F" opacity=".85"/><circle cx="44" cy="67.2" r="3" fill="#B4434F" opacity=".85"/><circle cx="60" cy="67.2" r="3" fill="#B4434F" opacity=".85"/><circle cx="76" cy="67.2" r="3" fill="#B4434F" opacity=".85"/><circle cx="44" cy="81.6" r="3" fill="#B4434F" opacity=".85"/><circle cx="60" cy="81.6" r="3" fill="#B4434F" opacity=".85"/><circle cx="76" cy="81.6" r="3" fill="#B4434F" opacity=".85"/><circle cx="44" cy="96.0" r="3" fill="#B4434F" opacity=".85"/><circle cx="60" cy="96.0" r="3" fill="#B4434F" opacity=".85"/><circle cx="76" cy="96.0" r="3" fill="#B4434F" opacity=".85"/></svg><p>9개 바늘 도장을 2번 눌러 피부에 넣어요 (자국 18개)</p></div>
       </div>
+      <table class="btab">
+        <thead><tr><th></th><th>피내용</th><th class="paid">경피용</th></tr></thead>
+        <tbody>
+          <tr><th>흉터</th><td>1개<br><small>잘 남는 편</small></td><td class="paid">작은 자국 18개<br><small>비교적 덜 남는 편</small></td></tr>
+          <tr><th>WHO 권장</th><td><b class="ok">O</b> 권장 방법</td><td class="paid"><b class="no">X</b> 일부 국가만 사용</td></tr>
+          <tr><th>예방 효과</th><td>효과 근거가 충분해요</td><td class="paid">피내용보다 비교 자료가 적어요</td></tr>
+          <tr><th>통증</th><td>상대적으로 강함</td><td class="paid">상대적으로 약함</td></tr>
+          <tr><th>비용</th><td><b>무료</b><br><small>보건소·지정 병원</small></td><td class="paid"><b>유료</b><br><small>병원별 상이</small></td></tr>
+        </tbody>
+      </table>
+      <div class="key">⭐ 예방 효과가 확실하게 입증되어 WHO와 질병관리청이 표준으로 권장하는 방법은 <b>피내용</b>이에요. 흉터는 아기 피부 타입에 따라 남을 수도, 안 남을 수도 있어요.</div>
       <ul>
         <li><b>둘 중 하나만</b>, 생후 4주 이내에 맞아요.</li>
         <li>피내용은 지정된 곳에서만 맞을 수 있어서 <b>미리 전화로 접종 가능 여부를 확인</b>하세요.</li>
