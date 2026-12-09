@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리 아기 접종 달력</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#FFFDF6; --card:#FFFFFF; --ink:#211D12; --sub:#7A725F; --line:#F1E8C8;
+  --free:#4E8A57; --free-bg:#E5F2E3; --paid:#B23A48; --paid-bg:#FBE6E8;
+  --accent:#FFC928; --accent-ink:#8A6200; --accent-bg:#FFF5CC; --today:#211D12; --shadow:0 2px 14px rgba(150,120,0,.08);
+}
+:root[data-theme="dark"]{
+  --bg:#17150F; --card:#211E16; --ink:#FFF8E6; --sub:#B9AE92; --line:#3A3422;
+  --free:#93CF95; --free-bg:#24372A; --paid:#F09AA6; --paid-bg:#45242A;
+  --accent:#FFD34D; --accent-ink:#FFD34D; --accent-bg:#3B3218; --today:#FFF8E6; --shadow:none;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#17150F; --card:#211E16; --ink:#FFF8E6; --sub:#B9AE92; --line:#3A3422;
+    --free:#93CF95; --free-bg:#24372A; --paid:#F09AA6; --paid-bg:#45242A;
+    --accent:#FFD34D; --accent-ink:#FFD34D; --accent-bg:#3B3218; --today:#FFF8E6; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.5;word-break:keep-all}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+header.card{padding:20px}
+.eyebrow{font-size:13px;color:var(--accent-ink);font-weight:700;letter-spacing:.02em}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.credit{font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent-bg);border-radius:999px;padding:4px 10px;text-decoration:none;white-space:nowrap}
+.calcredit{font-size:11px;color:var(--sub);text-align:right;margin:6px 2px 0;font-weight:600}
+.copy{font-weight:700;color:var(--ink,inherit)}
+h1{font-size:24px;line-height:1.3;margin:4px 0 6px;font-weight:800}
+h1 span{background:linear-gradient(transparent 58%,var(--accent) 58%,var(--accent) 92%,transparent 92%);padding:0 2px}
+:root[data-theme="dark"] h1 span{background:none;color:var(--accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) h1 span{background:none;color:var(--accent)}}
+.lead{font-size:14px;color:var(--sub);margin:0}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:16px}
+.field{display:flex;flex-direction:column;gap:6px;flex:1 1 100%;min-width:0}
+@media (min-width:820px){.field{flex:1 1 260px}}
+.field label{font-size:13px;font-weight:700;color:var(--sub)}
+input[type=date]{font:inherit;font-size:17px;font-weight:600;color:var(--ink);background:var(--bg);border:2px solid var(--accent);
+  border-radius:14px;padding:10px 14px;min-height:48px;width:100%;min-width:0;max-width:100%;display:block;-webkit-appearance:none;appearance:none;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{font:inherit;font-size:13px;font-weight:600;color:var(--sub);background:none;border:0;border-radius:9px;padding:7px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#211D12;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.opt{display:flex;flex-direction:column;gap:6px}
+.opt span{font-size:13px;font-weight:700;color:var(--sub)}
+.opt .q{font:inherit;font-size:12px;font-weight:700;color:var(--accent-ink);background:none;border:0;padding:0 0 0 6px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.quick{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.quick .lbl{font-size:13px;font-weight:700;color:var(--sub);margin-bottom:8px}
+.quick .chips{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--accent-bg);border:0;border-radius:999px;padding:8px 12px;cursor:pointer}
+.guide{margin-top:14px;padding:18px}
+.guide h2{font-size:18px;margin:0 0 4px;font-weight:800}
+.guide>p{font-size:13px;color:var(--sub);margin:0 0 8px}
+details{border-top:1px solid var(--line)}
+details:first-of-type{border-top:0}
+summary{list-style:none;cursor:pointer;padding:14px 2px;font-size:16px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-size:20px;color:var(--accent-ink);font-weight:600}
+details[open] summary::after{content:'−'}
+.gbody{padding:0 2px 16px;font-size:14px}
+.gbody ul{margin:6px 0;padding-left:18px}
+.gbody li{margin:3px 0}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.cmp div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px}
+.cmp div.paid{background:var(--paid-bg)}
+.cmp b{display:block;font-size:15px;margin-bottom:4px}
+.bcg .tag,.cmp .tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
+.bcg .tag.free,.cmp .tag.free{background:var(--free-bg);color:var(--free)} .bcg .tag.paid,.cmp .tag.paid{background:var(--paid);color:#fff}
+.bcg{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;margin:4px 0 8px}
+.bcg .bh{display:flex;justify-content:center;align-items:center;gap:6px;background:var(--free-bg);border-radius:12px 12px 0 0;padding:9px 6px;font-size:14px}
+.bcg .bh.paid{background:var(--paid-bg)}
+.bcg .bh .tag{margin:0}
+.bcg .bi{background:var(--bg);border-radius:0 0 12px 12px;padding:12px 10px;text-align:center}
+.bcg .bi.paid{background:var(--paid-bg);background:color-mix(in srgb,var(--paid-bg) 55%,var(--bg))}
+.bcg svg{width:min(110px,70%);height:auto;display:block;margin:0 auto 8px;border-radius:50%;box-shadow:0 2px 8px rgba(58,42,36,.12)}
+.bcg p{margin:0;font-size:12.5px;font-weight:600;line-height:1.45}
+.btab{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin:4px 0 8px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.btab th,.btab td{padding:9px 8px;text-align:center;vertical-align:middle;border-top:1px solid var(--line);line-height:1.4}
+.btab thead th{border-top:0;background:var(--free-bg);color:var(--free);font-weight:800}
+.btab thead th:first-child{background:var(--bg)}
+.btab thead th.paid{background:var(--paid-bg);color:var(--paid)}
+.btab tbody th{background:var(--bg);font-weight:800;white-space:nowrap;width:22%}
+.btab td.paid{background:color-mix(in srgb,var(--paid-bg) 45%,transparent)}
+.btab small{color:var(--sub);font-size:11.5px}
+.btab .ok{color:var(--free);font-size:15px}.btab .no{color:var(--paid);font-size:15px}
+.gbody .key{background:var(--accent-bg);border-left:4px solid var(--accent);border-radius:10px;padding:9px 12px;margin:8px 0;font-size:13px}
+.iconbtn{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer}
+.status{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:13px;font-weight:700;border-radius:999px;padding:6px 12px;background:var(--accent-bg);color:var(--ink)}
+.pill b{color:var(--paid)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);margin:16px 2px 8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.dot.free{background:var(--free)} .dot.paid{background:var(--paid)}
+
+/* timeline chips */
+.timeline{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.timeline::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;text-align:left;font:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;cursor:pointer;color:var(--ink);min-width:96px}
+.chip .t{font-size:13px;font-weight:800}
+.chip .d{font-size:12px;color:var(--sub)}
+.chip.done{opacity:.5}
+.chip.next{border:2px solid var(--accent)}
+.chip[aria-current="true"]{background:var(--accent-bg)}
+
+/* main grid */
+.grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:6px}
+.cal{order:1} .info{order:2}
+@media (min-width:820px){ .grid{grid-template-columns:1.05fr 1fr} .info{order:1} .cal{order:2} }
+.cal{padding:16px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calhead h2{font-size:18px;margin:0;font-weight:800}
+.calhead .age{font-size:13px;color:var(--sub);font-weight:600}
+.nav{font:inherit;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.dow,.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.dow div{font-size:12px;color:var(--sub);font-weight:700;padding:4px 0}
+.dow div:first-child{color:var(--paid)}
+.days button{font:inherit;position:relative;aspect-ratio:1/1;border:0;background:none;color:var(--ink);font-size:15px;font-weight:600;border-radius:12px;cursor:default;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+.days button.out{visibility:hidden}
+.days button.range{background:var(--accent-bg);border-radius:0}
+.days button.ev{cursor:pointer;background:var(--accent-bg);font-weight:800}
+.days button.ev.sel{background:var(--ink);color:var(--card)}
+.days button.today::after{content:"";position:absolute;inset:3px;border:2px solid var(--today);border-radius:10px;pointer-events:none}
+.days .dots{display:flex;gap:3px;height:6px}
+.days .dots i{width:6px;height:6px;border-radius:50%;background:var(--free)}
+.days .dots i.paid{background:var(--paid)}
+.days button.ev.sel .dots i{box-shadow:0 0 0 1.5px var(--card)}
+.calnote{font-size:12px;color:var(--sub);margin:10px 2px 0}
+
+.info{padding:18px}
+.info h2{font-size:18px;margin:0 0 2px;font-weight:800}
+.info .sub{font-size:13px;color:var(--sub);margin:0 0 12px}
+.visit{border-top:1px dashed var(--line);padding:14px 0 6px}
+.visit:first-of-type{border-top:0;padding-top:4px}
+.visit.sel{scroll-margin-top:12px}
+.vhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.vhead .when{font-size:16px;font-weight:800}
+.vhead .date{font-size:14px;font-weight:700;color:var(--accent-ink)}
+.vhead .dd{font-size:12px;font-weight:800;color:var(--card);background:var(--ink);border-radius:999px;padding:2px 8px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;margin-bottom:6px;background:var(--bg)}
+.row.paid{background:var(--paid-bg)}
+.row .nm{flex:1;font-size:15px;font-weight:700}
+.row .nm small{display:block;font-size:12px;font-weight:500;color:var(--sub)}
+.row .ds{font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+.badge{font-size:12px;font-weight:800;border-radius:8px;padding:3px 8px;white-space:nowrap}
+.badge.free{background:var(--free-bg);color:var(--free)}
+.badge.paid{background:var(--paid);color:#fff}
+:root[data-theme="dark"] .badge.paid{color:#26211E}
+.tip{font-size:13px;color:var(--ink);background:var(--accent-bg);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;margin:8px 0 4px}
+.tip b{display:block;font-size:12px;color:var(--accent-ink);margin-bottom:2px}
+.tip ul{margin:0;padding-left:16px}
+.empty{font-size:14px;color:var(--sub);padding:22px 4px;text-align:center}
+.prompt{padding:28px 18px;text-align:center;color:var(--sub);font-size:15px}
+footer{font-size:12px;color:var(--sub);margin-top:18px;padding:0 4px}
+footer p{margin:4px 0}
+footer a{color:var(--accent-ink);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card">
+    <div class="toprow"><div class="eyebrow">소아과 간호사 출신 엄마가 정리한</div><a class="credit" href="https://www.instagram.com/dear.juwonp/" target="_blank" rel="noopener">@dear.juwonp</a></div>
+    <h1>우리 아기 <span>0~12개월</span><br><span>예방접종 달력</span></h1>
+    <p class="lead">출산일만 넣으면 우리 아기 날짜로 접종 일정이 계산돼요.</p>
+    <div class="controls">
+      <div class="field">
+        <label for="birth">👶 출산일</label>
+        <input type="date" id="birth">
+      </div>
+      <div class="opt"><span>혼합백신</span>
+        <div class="seg" id="segMix">
+          <button data-v="6" aria-pressed="true">6가</button><button data-v="5" aria-pressed="false">5가</button>
+        </div></div>
+      <div class="opt"><span>로타</span>
+        <div class="seg" id="segRota">
+          <button data-v="rx" aria-pressed="true">로타릭스 2회</button><button data-v="rt" aria-pressed="false">로타텍 3회</button>
+        </div></div>
+      <div class="opt"><span>일본뇌염</span>
+        <div class="seg" id="segJe">
+          <button data-v="k" aria-pressed="true">사백신 5회</button><button data-v="l" aria-pressed="false">생백신 2회</button>
+        </div></div>
+      <button class="iconbtn" id="theme" aria-label="화면 모드 바꾸기">🌙 다크</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="quick"><div class="lbl">💡 헷갈리는 것 바로 보기</div><div class="chips">
+      <button data-g="g-mix">6가 vs 5가</button><button data-g="g-rota">로타릭스 vs 로타텍</button>
+      <button data-g="g-bcg">BCG 피내용 vs 경피용</button><button data-g="g-hepb">B형간염</button>
+      <button data-g="g-split">12개월 접종 나눠 맞기</button><button data-g="g-je">일본뇌염·A형간염</button>
+      <button data-g="g-swap">백신 제품 바꿔도 될까?</button><button data-g="g-day">접종 날 체크리스트</button></div></div>
+  </header>
+
+  <div id="main"></div>
+
+  <section class="card guide" id="guide">
+    <h2>꼭 알아두면 좋은 것</h2>
+    <p>눌러서 펼쳐보세요.</p>
+
+    <details id="g-mix"><summary>혼합백신 6가 vs 5가</summary><div class="gbody">
+      <div class="cmp">
+        <div><b>6가 <span class="tag free">무료</span></b>DTaP(디프테리아·파상풍·백일해) + 소아마비 + Hib(뇌수막염) + <u>B형간염</u></div>
+        <div><b>5가 <span class="tag free">무료</span></b>DTaP + 소아마비 + Hib<br>B형간염은 따로 맞아요</div>
+      </div>
+      <ul>
+        <li><b>둘 다 2·4·6개월에 3번</b> 맞아요.</li>
+        <li><b>6가</b>로 맞으면 1개월·6개월 B형간염 단독 주사가 빠져서 <b>주사 횟수가 2번 줄어요.</b> (2025년 1월부터 무료)</li>
+        <li><b>5가</b>로 맞으면 B형간염을 1개월·6개월에 따로 맞아요.</li>
+      </ul>
+      <div class="key">⚠️ 생후 1개월에 B형간염 2차를 이미 맞았다면 6가는 쓸 수 없어요. → 5가로 진행해요.</div>
+      <ul><li>한 번 시작한 백신으로 3차까지 맞는 게 원칙이에요. 병원 재고 등으로 바꿔야 하면 소아과와 상담하세요.</li></ul>
+    </div></details>
+
+    <details id="g-rota"><summary>로타릭스 vs 로타텍</summary><div class="gbody">
+      <div class="cmp">
+        <div><b>로타릭스 <span class="tag free">무료</span></b>2회 · 2, 4개월</div>
+        <div><b>로타텍 <span class="tag free">무료</span></b>3회 · 2, 4, 6개월</div>
+      </div>
+      <ul>
+        <li>둘 다 <b>입으로 먹는 백신</b>이고, 장염(로타바이러스) 예방 효과는 둘 다 인정돼요. <b>가장 큰 차이는 횟수</b>예요.</li>
+        <li>1차는 <b>생후 15주 전</b>에 시작하고, 마지막 접종은 <b>생후 8개월 전</b>에 끝내야 해요.</li>
+        <li>먹고 나서 토하거나 뱉어도 <b>다시 먹이지 않아요.</b></li>
+        <li>처음 시작한 제품으로 끝까지 맞는 게 원칙이에요. 중간에 섞이면 총 3회를 맞아요.</li>
+      </ul>
+      <div class="key">⚠️ 접종 후 1주 안에 아기가 심하게 자지러지게 울거나, 계속 토하거나, 피 섞인 변을 보면 바로 병원에 가세요. (드물지만 장중첩증 확인 필요)</div>
+    </div></details>
+
+    <details id="g-bcg"><summary>BCG(결핵) 피내용 vs 경피용</summary><div class="gbody">
+      <div class="bcg">
+        <div class="bh"><b>피내용 (주사)</b><span class="tag free">무료</span></div>
+        <div class="bh paid"><b>경피용 (도장)</b><span class="tag paid">유료</span></div>
+        <div class="bi"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="sk1" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#F6D9C4"/><stop offset="1" stop-color="#E4B79B"/></radialGradient></defs><circle cx="60" cy="60" r="58" fill="url(#sk1)"/><circle cx="60" cy="60" r="4.5" fill="#B4434F"/><circle cx="60" cy="60" r="9" fill="#B4434F" opacity=".15"/></svg><p>주사로 피부 안쪽(진피층)에 직접 넣어요</p></div>
+        <div class="bi paid"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="sk2" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#F6D9C4"/><stop offset="1" stop-color="#E4B79B"/></radialGradient></defs><circle cx="60" cy="60" r="58" fill="url(#sk2)"/><circle cx="44" cy="24.0" r="3" fill="#B4434F" opacity=".85"/><circle cx="60" cy="24.0" r="3" fill="#B4434F" opacity=".85"/><circle cx="76" cy="24.0" r="3" fill="#B4434F" opacity=".85"/><circle cx="44" cy="38.4" r="3" fill="#B4434F" opacity=".85"/><circle cx="60" cy="38.4" r="3" fill="#B4434F" opacity=".85"/><circle cx="76" cy="38.4" r="3" fill="#B4434F" opacity=".85"/><circle cx="44" cy="52.8" r="3" fill="#B4434F" opacity=".85"/><circle cx="60" cy="52.8" r="3" fill="#B4434F" opacity=".85"/><circle cx="76" cy="52.8" r="3" fill="#B4434F" opacity=".85"/><circle cx="44" cy="67.2" r="3" fill="#B4434F" opacity=".85"/><circle cx="60" cy="67.2" r="3" fill="#B4434F" opacity=".85"/><circle cx="76" cy="67.2" r="3" fill="#B4434F" opacity=".85"/><circle cx="44" cy="81.6" r="3" fill="#B4434F" opacity=".85"/><circle cx="60" cy="81.6" r="3" fill="#B4434F" opacity=".85"/><circle cx="76" cy="81.6" r="3" fill="#B4434F" opacity=".85"/><circle cx="44" cy="96.0" r="3" fill="#B4434F" opacity=".85"/><circle cx="60" cy="96.0" r="3" fill="#B4434F" opacity=".85"/><circle cx="76" cy="96.0" r="3" fill="#B4434F" opacity=".85"/></svg><p>9개 바늘 도장을 2번 눌러 피부에 넣어요 (자국 18개)</p></div>
+      </div>
+      <table class="btab">
+        <thead><tr><th></th><th>피내용</th><th class="paid">경피용</th></tr></thead>
+        <tbody>
+          <tr><th>흉터</th><td>1개<br><small>잘 남는 편</small></td><td class="paid">작은 자국 18개<br><small>비교적 덜 남는 편</small></td></tr>
+          <tr><th>WHO 권장</th><td><b class="ok">O</b> 권장 방법</td><td class="paid"><b class="no">X</b> 일부 국가만 사용</td></tr>
+          <tr><th>예방 효과</th><td>효과 근거가 충분해요</td><td class="paid">피내용보다 비교 자료가 적어요</td></tr>
+          <tr><th>통증</th><td>상대적으로 강함</td><td class="paid">상대적으로 약함</td></tr>
+          <tr><th>비용</th><td><b>무료</b><br><small>보건소·지정 병원</small></td><td class="paid"><b>유료</b><br><small>병원별 상이</small></td></tr>
+        </tbody>
+      </table>
+      <div class="key">⭐ 예방 효과가 확실하게 입증되어 WHO와 질병관리청이 표준으로 권장하는 방법은 <b>피내용</b>이에요. 흉터는 아기 피부 타입에 따라 남을 수도, 안 남을 수도 있어요.</div>
+      <ul>
+        <li><b>둘 중 하나만</b>, 생후 4주 이내에 맞아요.</li>
+        <li>피내용은 지정된 곳에서만 맞을 수 있어서 <b>미리 전화로 접종 가능 여부를 확인</b>하세요.</li>
+        <li>접종 부위에 생기는 작은 고름·딱지는 정상 반응이에요. <b>짜거나 소독하지 말고</b> 그대로 두세요. 보통 2~3개월 지나면 아물어요.</li>
+      </ul>
+      <div class="key">⚠️ 겨드랑이나 목에 멍울이 커지거나 고름이 많이 나오면 접종한 병원에 문의하세요.</div>
+    </div></details>
+
+    <details id="g-hepb"><summary>B형간염 접종 순서</summary><div class="gbody">
+      <ul>
+        <li><b>1차는 출생 직후 출산 병원에서</b> 맞아요. 보통 퇴원 전에 맞고 아기수첩에 기록돼요.</li>
+        <li><b>6가 선택 시:</b> 1차(출생) → 2·4·6개월 6가 혼합백신에 포함돼요. B형간염이 총 4번이 되는데 괜찮아요.</li>
+        <li><b>5가 선택 시:</b> 1차(출생) → 2차(1개월) → 3차(6개월) 단독 주사로 맞아요.</li>
+        <li>엄마가 B형간염 보유자라면 출생 12시간 안에 백신과 면역글로불린을 함께 맞고, 접종을 마친 뒤 항체 검사를 해요.</li>
+      </ul>
+    </div></details>
+
+    <details id="g-swap"><summary>병원마다 백신 제품이 달라도 될까?</summary><div class="gbody">
+      <ul>
+        <li><b>B형간염</b>: 제조사가 달라도 이어서 맞을 수 있어요.</li>
+        <li><b>혼합백신·로타·폐렴구균</b>: 처음 시작한 제품으로 끝까지 맞는 게 원칙이에요. 어쩔 수 없이 바꿔야 하면 소아과에서 일정과 횟수를 다시 확인하세요.</li>
+        <li>병원을 옮길 땐 <b>질병관리청 예방접종도우미</b> 앱·사이트에서 접종 기록(제품명 포함)을 보여주면 편해요.</li>
+      </ul>
+    </div></details>
+
+    <details id="g-split"><summary>12개월 접종, 하루에 다 맞아도 될까?</summary><div class="gbody">
+      <ul>
+        <li>12~15개월에는 <b>Hib·폐렴구균·MMR·수두·A형간염·일본뇌염</b> 6가지가 몰려 있어요.</li>
+        <li>여러 백신을 같은 날 다른 부위에 맞는 <b>동시접종은 가능</b>해요. 다만 실제로는 소아과와 상의해 <b>2~3번 방문으로 나눠</b> 맞는 경우가 많아요.</li>
+        <li>나눠 맞는 예: <b>12개월</b> MMR·수두·폐렴구균 → <b>몇 주 뒤</b> Hib·A형간염·일본뇌염</li>
+      </ul>
+      <div class="key">⚠️ 생백신(MMR·수두·일본뇌염 생백신)끼리는 <b>같은 날 맞거나 4주 이상 간격</b>을 둬야 해요. 사백신은 간격 제한이 없어요.</div>
+      <table class="btab"><thead><tr><th></th><th>이 시기 차수</th><th>맞는 기간</th></tr></thead><tbody>
+        <tr><th>Hib</th><td>4차 (마지막)</td><td>12~15개월</td></tr>
+        <tr><th>폐렴구균</th><td>4차 (마지막)</td><td>12~15개월</td></tr>
+        <tr><th>MMR</th><td>1차</td><td>12~15개월</td></tr>
+        <tr><th>수두</th><td>1차</td><td>12~15개월</td></tr>
+        <tr><th>A형간염</th><td>1차</td><td>12~23개월</td></tr>
+        <tr><th>일본뇌염</th><td>1차</td><td>12~23개월</td></tr>
+      </tbody></table>
+    </div></details>
+
+    <details id="g-je"><summary>일본뇌염 사백신 vs 생백신 · A형간염</summary><div class="gbody">
+      <div class="cmp">
+        <div><b>사백신 <span class="tag free">무료</span></b>총 5회<br>1차 12~23개월 → 2차 1차 후 7~30일 → 3차 2차 후 12개월 → 4차 만 6세 → 5차 만 12세</div>
+        <div><b>생백신 <span class="tag free">무료</span></b>총 2회<br>1차 12~23개월 → 2차 1차 후 12개월</div>
+      </div>
+      <ul>
+        <li>둘 중 하나를 골라 <b>처음 시작한 종류로 끝까지</b> 맞아요.</li>
+        <li>사백신은 횟수가 많고, 생백신은 횟수가 적은 대신 다른 생백신과 간격(같은 날 또는 4주 이상)을 지켜야 해요.</li>
+        <li>위쪽 <b>일본뇌염 선택 버튼</b>으로 고르면 달력에 반영돼요. 사백신을 고르면 2차(1차 후 7~30일)가 달력에 나와요.</li>
+      </ul>
+      <div class="key"><b>A형간염은 총 2회</b>예요. 1차 12~23개월 → 2차는 1차 후 6~12개월(제품에 따라 6~18개월).</div>
+    </div></details>
+
+    <details id="g-day"><summary>접종 날 체크리스트</summary><div class="gbody">
+      <ul>
+        <li>아기 컨디션 좋은 날, 가능하면 <b>오전</b>에 가요. (열나면 미루기)</li>
+        <li>아기수첩·예진표 챙기기. 예진표는 예방접종도우미에서 미리 작성할 수 있어요.</li>
+        <li>접종 후 <b>20~30분</b> 병원에 머물며 상태를 지켜봐요.</li>
+        <li>2~3일은 열·보챔·접종 부위 붓기가 있을 수 있어요. 부위는 문지르지 않아요.</li>
+        <li>열이 미리 날까 봐 해열제를 먼저 먹이는 건 권장하지 않아요. 열이 나면 소아과와 상의하세요.</li>
+        <li>생백신(MMR·수두·일본뇌염 생백신)은 같은 날 맞거나 4주 이상 간격을 둬요.</li>
+      </ul>
+    </div></details>
+  </section>
+
+  <footer>
+    <p>※ 일반적인 접종 일정 안내이며 의학적 진단을 대신하지 않아요. 아기 상태·접종 이력에 따라 달라질 수 있으니 꼭 담당 소아과와 상담하세요.</p>
+    <p>※ 날짜는 권장 시기 기준이에요. 정확한 접종 가능 기간·최소 간격은 병원에서 확인해 주세요.</p>
+    <p>출처: 질병관리청 예방접종도우미 (2026.12 기준)</p>
+    <p class="copy">© 2026 <a href="https://www.instagram.com/dear.juwonp/" target="_blank" rel="noopener">@dear.juwonp</a> · 직접 정리한 자료예요. 무단 복제·재배포·상업적 이용을 금지합니다.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const state={birth:null,mix:store.get('mix')||'6',rota:store.get('rota')||'rx',je:store.get('je')||'k',view:null,sel:null};
+
+/* ---------- date helpers ---------- */
+const D=(y,m,d)=>new Date(y,m,d);
+function addMonths(b,n){const y=b.getFullYear(),m=b.getMonth()+n,last=new Date(y,m+1,0).getDate();return D(y,m,Math.min(b.getDate(),last));}
+const addDays=(b,n)=>D(b.getFullYear(),b.getMonth(),b.getDate()+n);
+const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const same=(a,b)=>key(a)===key(b);
+const WK='일월화수목금토';
+const fmt=d=>`${d.getMonth()+1}.${d.getDate()}(${WK[d.getDay()]})`;
+const fmtY=d=>`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
+const today=(()=>{const t=new Date();return D(t.getFullYear(),t.getMonth(),t.getDate())})();
+const diff=(a,b)=>Math.round((a-b)/864e5);
+function ageText(b,d){let m=(d.getFullYear()-b.getFullYear())*12+d.getMonth()-b.getMonth();if(d.getDate()<b.getDate())m--;
+  if(m<0)return '출생 전';const base=addMonths(b,m);return `생후 ${m}개월 ${diff(d,base)}일`;}
+
+/* ---------- schedule ---------- */
+const V=(name,dose,paid,sub)=>({name,dose,paid:!!paid,sub});
+function build(b){
+  const six=state.mix==='6', rt=state.rota==='rt', je=state.je;
+  const mixName=six?'6가 혼합백신':'5가 혼합백신';
+  const mixSub=six?'DTaP·소아마비·Hib·B형간염':'DTaP·소아마비·Hib';
+  const pcv='폐렴구균', pcvSub='13·15·20가 모두 무료';
+  const rota=rt?'로타텍':'로타릭스';
+  const L=[];
+  L.push({id:'b0',when:'출생 ~ 4주',date:b,until:addDays(b,27),
+    vax:[V('B형간염','1차',0,'출생 직후, 보통 퇴원 전 병원에서'),V('BCG 피내용','1회',0,'결핵 · 지정 보건소/병원'),V('BCG 경피용','1회',1,'선택 · 병원별 비용 상이')],
+    tip:['BCG는 생후 4주 이내에 맞아요. 피내용·경피용 중 하나만 맞으면 돼요.','접종 부위에 생기는 작은 고름·딱지는 정상 반응이에요. 짜거나 소독하지 말고 그대로 두세요.']});
+  if(!six) L.push({id:'m1',when:'1개월',date:addMonths(b,1),vax:[V('B형간염','2차',0,'5가로 맞는 경우만')],
+    tip:['6가 혼합백신을 맞을 계획이면 이 접종은 없어요. 단, 1개월에 B형간염 2차를 맞으면 6가는 쓸 수 없어요.']});
+  const r2=addDays(b,104);
+  L.push({id:'m2',when:'2개월',date:addMonths(b,2),
+    vax:[V(mixName,'1차',0,mixSub),V(pcv,'1차',0,pcvSub),V(rota,'1차',0,'먹는 백신')],
+    tip:[`로타 1차는 생후 15주 전(${fmt(r2)}까지)에 시작해야 해요.`,'권장일에 못 맞춰도 괜찮아요. 하루로 정해진 게 아니라, 가능한 빨리 맞으면 돼요.','첫 다회 접종이라 열이 날 수 있어요. 38℃ 이상 열이 이틀 넘게 가면 병원에 문의하세요.','접종 후 20~30분은 병원에서 상태를 지켜봐요.'],
+    extra:[V('수막구균','선택',1,'생후 2개월부터 가능 · 소아과와 상담')]});
+  L.push({id:'m4',when:'4개월',date:addMonths(b,4),
+    vax:[V(mixName,'2차',0,mixSub),V(pcv,'2차',0,pcvSub),V(rota,'2차',0,rt?'':'로타릭스는 2차로 끝')],
+    tip:['권장일 이후 가능한 빨리 맞으면 돼요. 앞 차수(2개월)와 최소 4주 간격만 지켜요.','1차와 같은 제품으로 이어 맞는 걸 권장해요.']});
+  const m6=[V(mixName,'3차',0,mixSub),V(pcv,'3차',0,pcvSub)];
+  if(rt) m6.push(V('로타텍','3차',0,'생후 8개월 전까지 마무리'));
+  if(!six) m6.push(V('B형간염','3차',0,'5가로 맞는 경우만'));
+  L.push({id:'m6',when:'6개월',date:addMonths(b,6),vax:m6,
+    tip:['권장일 이후 가능한 빨리 맞으면 돼요. 앞 차수(4개월)와 최소 4주 간격만 지켜요.','6개월부터 독감 접종이 가능해요(무료, 매년).','혼합백신 3차까지 맞으면 기초접종이 거의 끝나요.']});
+  // flu: first season dose
+  const e6=addMonths(b,6); let f1=e6; const mo=e6.getMonth();
+  if(mo>=4&&mo<=8) f1=D(e6.getFullYear(),9,1);           // May~Sep → 10.1 시즌 시작
+  if(diff(f1,addMonths(b,13))<0)
+    L.push({id:'flu',when:'독감',date:f1,
+      vax:[V('인플루엔자','1차',0,'생후 6개월~만 13세 무료'),V('인플루엔자','2차',0,`1차 4주 뒤 · ${fmt(addDays(f1,28))}부터`)],
+      tip:['처음 맞는 해에만 4주 간격으로 2번 맞아요. 다음 해부터는 매년 1번이에요.','독감 시즌 시작일은 매년 질병관리청이 공지해요(보통 9월 말~10월).']});
+  L.push({id:'m12',when:'12~15개월',date:addMonths(b,12),until:addDays(addMonths(b,15),-1),
+    vax:[V('Hib(뇌수막염)','4차',0,'12~15개월 · 마지막 접종'),V(pcv,'4차',0,'12~15개월 · 마지막 접종'),
+         V('MMR','1차',0,'12~15개월 · 홍역·볼거리·풍진 · 생백신 · 2차는 만 4~6세'),V('수두','1차',0,'12~15개월 · 생백신'),
+         V('A형간염','1차',0,'12~23개월 · 2차는 1차 후 6~12개월(제품에 따라 6~18개월)'),
+         je==='k'?V('일본뇌염 사백신','1차',0,'12~23개월 · 2차는 1차 후 7~30일'):V('일본뇌염 생백신','1차',0,'12~23개월 · 생백신 · 2차는 1차 후 12개월')],
+    tip:['6가지를 같은 날 맞아도 되지만(동시접종 가능), 보통 2~3번 방문으로 나눠 맞아요.','예: 12개월에 MMR·수두·폐렴구균 → 몇 주 뒤 Hib·A형간염·일본뇌염','생백신(MMR·수두'+(je==='l'?'·일본뇌염 생백신':'')+')끼리는 같은 날 맞거나, 4주 이상 간격을 두세요.','A형간염·일본뇌염은 23개월까지 맞으면 돼서 서두르지 않아도 돼요.']});
+  if(je==='k'){const j1=addMonths(b,12);
+    L.push({id:'je2',when:'일본뇌염 2차',date:addDays(j1,7),until:addDays(j1,30),
+      vax:[V('일본뇌염 사백신','2차',0,'1차 맞은 날로부터 7~30일 뒤')],
+      tip:['날짜는 12개월 권장일에 1차를 맞았다고 가정한 예시예요. 실제로는 1차 맞은 날 기준으로 계산하세요.','사백신은 총 5회예요: 1차 → 2차(7~30일 뒤) → 3차(2차 12개월 뒤) → 4차 만 6세 → 5차 만 12세']});}
+  L.forEach(v=>v.dot=v.vax.concat(v.extra||[]).some(x=>x.paid)?['free','paid']:['free']);
+  return L.sort((a,b)=>a.date-b.date);
+}
+
+/* ---------- render ---------- */
+function render(){
+  const main=$('#main'), st=$('#status');
+  if(!state.birth){st.innerHTML='';main.innerHTML='<div class="card prompt" style="margin-top:14px">출산일을 입력하면<br>우리 아기 접종 달력이 나와요 📅</div>';return;}
+  const b=state.birth, L=build(b);
+  const next=L.find(v=>diff(v.until||v.date,today)>=0);
+  st.innerHTML=`<span class="pill">${ageText(b,today)}</span>`+(next?`<span class="pill">다음 접종 · ${next.when} <b>${diff(next.date,today)>0?'D-'+diff(next.date,today):'지금'}</b></span>`:'<span class="pill">0~12개월 접종 일정 완료 🎉</span>');
+  if(!state.view){const s=next?next.date:b;state.view=D(s.getFullYear(),s.getMonth(),1);}
+  if(!state.sel&&next)state.sel=next.id;
+  const vy=state.view.getFullYear(), vm=state.view.getMonth();
+
+  // timeline
+  let h='<div class="legend"><span><i class="dot free"></i>무료(국가예방접종)</span><span><i class="dot paid"></i>유료·선택</span></div><div class="timeline">';
+  L.forEach(v=>{const done=diff(v.until||v.date,today)<0;
+    h+=`<button class="chip ${done?'done':''} ${next&&v.id===next.id?'next':''}" data-go="${v.id}" aria-current="${v.id===state.sel}"><div class="t">${v.when}</div><div class="d">${fmt(v.date)}</div></button>`;});
+  h+='</div><div class="grid">';
+
+  // info (this month)
+  const inMonth=L.filter(v=>{const s=v.date,e=v.until||v.date;const ms=D(vy,vm,1),me=D(vy,vm+1,0);return s<=me&&e>=ms;});
+  h+=`<section class="card info"><h2>${vm+1}월에 맞을 접종</h2><p class="sub">${ageText(b,D(vy,vm,1))} ~ ${ageText(b,D(vy,vm+1,0)).replace('생후 ','')}</p>`;
+  if(!inMonth.length)h+='<div class="empty">이번 달엔 예정된 접종이 없어요 😊<br>위쪽 일정 칩을 눌러 다음 접종을 확인하세요.</div>';
+  inMonth.forEach(v=>{const dd=diff(v.date,today);
+    h+=`<div class="visit ${v.id===state.sel?'sel':''}" id="v-${v.id}"><div class="vhead"><span class="when">${v.when}</span><span class="date">${fmt(v.date)}${v.until?' ~ '+fmt(v.until):''}</span>${dd>0?`<span class="dd">D-${dd}</span>`:''}</div>`;
+    v.vax.concat(v.extra||[]).forEach(x=>{h+=`<div class="row ${x.paid?'paid':''}"><div class="nm">${x.name}${x.sub?`<small>${x.sub}</small>`:''}</div><span class="ds">${x.dose}</span><span class="badge ${x.paid?'paid':'free'}">${x.paid?'유료':'무료'}</span></div>`;});
+    const gl={b0:['g-bcg','BCG 피내용 vs 경피용'],m1:['g-hepb','B형간염 순서'],m2:['g-rota','로타릭스 vs 로타텍'],m6:['g-mix','6가 vs 5가'],m12:['g-split','12개월 접종 나눠 맞기'],je2:['g-je','일본뇌염 사백신 vs 생백신']}[v.id];
+    h+=`<div class="tip"><b>주의사항</b><ul>${v.tip.map(t=>`<li>${t}</li>`).join('')}</ul>${gl?`<button class="q" data-g="${gl[0]}" style="font:inherit;font-size:13px;font-weight:700;color:var(--accent-ink);background:none;border:0;padding:6px 0 0;cursor:pointer;text-decoration:underline">${gl[1]} 자세히 보기 ›</button>`:''}</div></div>`;});
+  h+='</section>';
+
+  // calendar
+  const evMap={}, rng=new Set();
+  L.forEach(v=>{(evMap[key(v.date)]=evMap[key(v.date)]||[]).push(v);
+    if(v.until)for(let d=addDays(v.date,1);d<=v.until;d=addDays(d,1))rng.add(key(d));});
+  h+=`<section class="card cal"><div class="calhead"><button class="nav" data-m="-1" aria-label="이전 달">‹</button><div style="text-align:center"><h2>${vy}년 ${vm+1}월</h2><div class="age">${ageText(b,D(vy,vm,1))}</div></div><button class="nav" data-m="1" aria-label="다음 달">›</button></div>`;
+  h+='<div class="dow">'+[...WK].map(w=>`<div>${w}</div>`).join('')+'</div><div class="days">';
+  const first=D(vy,vm,1).getDay(), n=D(vy,vm+1,0).getDate();
+  for(let i=0;i<first;i++)h+='<button class="out" tabindex="-1"></button>';
+  for(let d=1;d<=n;d++){const dt=D(vy,vm,d),k=key(dt),ev=evMap[k];
+    let cls=[];if(ev)cls.push('ev');else if(rng.has(k))cls.push('range');if(same(dt,today))cls.push('today');if(ev&&ev.some(v=>v.id===state.sel))cls.push('sel');
+    const dots=ev?'<span class="dots">'+[...new Set(ev.flatMap(v=>v.dot))].map(c=>`<i class="${c}"></i>`).join('')+'</span>':'';
+    h+=`<button class="${cls.join(' ')}" ${ev?`data-go="${ev[0].id}"`:'tabindex="-1"'}>${d}${dots}</button>`;}
+  h+='</div><p class="calnote">색칠된 날짜 = 권장 접종일 (하루로 정해진 게 아니라, 이후 가능한 빨리 맞으면 돼요)<br>연한 칸 = 기간이 정해진 접종(BCG 4주 이내, 12~15개월 등)의 접종 가능 기간</p><p class="calcredit">© @dear.juwonp · 우리 아기 접종 달력</p></section></div>';
+  main.innerHTML=h;
+  const cur=main.querySelector('.chip[aria-current="true"]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
+}
+
+$('#main').addEventListener('click',e=>{
+  const nav=e.target.closest('[data-m]');if(nav){state.view=D(state.view.getFullYear(),state.view.getMonth()+ +nav.dataset.m,1);render();return;}
+  const go=e.target.closest('[data-go]');if(go){const v=build(state.birth).find(x=>x.id===go.dataset.go);state.sel=v.id;state.view=D(v.date.getFullYear(),v.date.getMonth(),1);render();
+    const el=document.getElementById('v-'+v.id);if(el&&window.innerWidth<820)el.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+function seg(id,k){const el=$(id);el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===state[k]));
+  el.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;state[k]=t.dataset.v;store.set(k,state[k]);
+    el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===t));render();});}
+seg('#segMix','mix');seg('#segRota','rota');seg('#segJe','je');
+$('#birth').addEventListener('change',e=>{const v=e.target.value;if(!v){state.birth=null;render();return;}
+  const [y,m,d]=v.split('-').map(Number);state.birth=D(y,m-1,d);state.view=null;state.sel=null;store.set('birth',v);render();});
+const th=$('#theme');function setTheme(t){document.documentElement.dataset.theme=t;th.textContent=t==='dark'?'☀️ 라이트':'🌙 다크';store.set('theme',t);}
+th.addEventListener('click',()=>{const c=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');setTheme(c==='dark'?'light':'dark');});
+const sTheme=store.get('theme');if(sTheme)setTheme(sTheme);else if(matchMedia('(prefers-color-scheme: dark)').matches)th.textContent='☀️ 라이트';
+const q=new URLSearchParams(location.search).get('birth')||store.get('birth');
+if(q&&/^\d{4}-\d{2}-\d{2}$/.test(q)){$('#birth').value=q;const [y,m,d]=q.split('-').map(Number);state.birth=D(y,m-1,d);}
+render();
+function openGuide(id){const d=document.getElementById(id);if(!d)return;d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){e.preventDefault();openGuide(g.dataset.g);}});
+})();
+</script>
+</body>
+</html>
