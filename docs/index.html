@@ -31,6 +31,10 @@ body{background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
 header.card{padding:20px}
 .eyebrow{font-size:13px;color:var(--accent-ink);font-weight:700;letter-spacing:.02em}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.credit{font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent-bg);border-radius:999px;padding:4px 10px;text-decoration:none;white-space:nowrap}
+.calcredit{font-size:11px;color:var(--sub);text-align:right;margin:6px 2px 0;font-weight:600}
+.copy{font-weight:700;color:var(--ink,inherit)}
 h1{font-size:24px;line-height:1.3;margin:4px 0 6px;font-weight:800}
 h1 span{background:linear-gradient(transparent 58%,var(--accent) 58%,var(--accent) 92%,transparent 92%);padding:0 2px}
 :root[data-theme="dark"] h1 span{background:none;color:var(--accent)}
@@ -157,12 +161,13 @@ details[open] summary::after{content:'−'}
 .prompt{padding:28px 18px;text-align:center;color:var(--sub);font-size:15px}
 footer{font-size:12px;color:var(--sub);margin-top:18px;padding:0 4px}
 footer p{margin:4px 0}
+footer a{color:var(--accent-ink);text-decoration:none}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="card">
-    <div class="eyebrow">소아과 간호사 출신 엄마가 정리한</div>
+    <div class="toprow"><div class="eyebrow">소아과 간호사 출신 엄마가 정리한</div><a class="credit" href="https://www.instagram.com/dear.juwonp/" target="_blank" rel="noopener">@dear.juwonp</a></div>
     <h1>우리 아기 <span>0~12개월</span><br><span>예방접종 달력</span></h1>
     <p class="lead">출산일만 넣으면 우리 아기 날짜로 접종 일정이 계산돼요.</p>
     <div class="controls">
@@ -315,6 +320,7 @@ footer p{margin:4px 0}
     <p>※ 일반적인 접종 일정 안내이며 의학적 진단을 대신하지 않아요. 아기 상태·접종 이력에 따라 달라질 수 있으니 꼭 담당 소아과와 상담하세요.</p>
     <p>※ 날짜는 권장 시기 기준이에요. 정확한 접종 가능 기간·최소 간격은 병원에서 확인해 주세요.</p>
     <p>출처: 질병관리청 예방접종도우미 (2026.12 기준)</p>
+    <p class="copy">© 2026 <a href="https://www.instagram.com/dear.juwonp/" target="_blank" rel="noopener">@dear.juwonp</a> · 직접 정리한 자료예요. 무단 복제·재배포·상업적 이용을 금지합니다.</p>
   </footer>
 </div>
 
@@ -426,7 +432,7 @@ function render(){
     let cls=[];if(ev)cls.push('ev');else if(rng.has(k))cls.push('range');if(same(dt,today))cls.push('today');if(ev&&ev.some(v=>v.id===state.sel))cls.push('sel');
     const dots=ev?'<span class="dots">'+[...new Set(ev.flatMap(v=>v.dot))].map(c=>`<i class="${c}"></i>`).join('')+'</span>':'';
     h+=`<button class="${cls.join(' ')}" ${ev?`data-go="${ev[0].id}"`:'tabindex="-1"'}>${d}${dots}</button>`;}
-  h+='</div><p class="calnote">색칠된 날짜 = 권장 접종일 (하루로 정해진 게 아니라, 이후 가능한 빨리 맞으면 돼요)<br>연한 칸 = 기간이 정해진 접종(BCG 4주 이내, 12~15개월 등)의 접종 가능 기간</p></section></div>';
+  h+='</div><p class="calnote">색칠된 날짜 = 권장 접종일 (하루로 정해진 게 아니라, 이후 가능한 빨리 맞으면 돼요)<br>연한 칸 = 기간이 정해진 접종(BCG 4주 이내, 12~15개월 등)의 접종 가능 기간</p><p class="calcredit">© @dear.juwonp · 우리 아기 접종 달력</p></section></div>';
   main.innerHTML=h;
   const cur=main.querySelector('.chip[aria-current="true"]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
 }
